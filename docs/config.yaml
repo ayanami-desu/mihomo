@@ -1750,6 +1750,26 @@ proxies: # socks5
     # min-streams: 5 # Minimum multiplexed streams in a connection before opening a new connection. Conflict with max-streams.
     # max-streams: 0 # Maximum multiplexed streams in a connection before opening a new connection. Conflict with max-connections and min-streams.
 
+  # ember
+  - name: ember
+    type: ember
+    server: 1.2.3.4
+    port: 443
+    sni: "www.example.com"
+    # alpn:
+    #   - h2
+    #   - http/1.1
+    # client-fingerprint: chrome
+    udp: true
+    jls-opts: # 使用 sni 作为 JLS SNI（L1 外层认证传输）
+      username: jls-user
+      password: jls-password
+    # min-tunnels: 2 # 弹性隧道池下限，默认 2（min-tunnels: 1 且 max-tunnels: 1 为单隧道模式）
+    # max-tunnels: 8 # 弹性隧道池上限，默认 8
+    # memory-profile: auto # 内存档位：auto（默认，按物理内存自适应）、server（服务端大内存档位）
+    # min-detect-ms: 4000 # 黑洞探测触发阈值（毫秒），默认 4000
+    # max-window-kib: 0 # 单流接收窗口上限（KiB），0 表示按 memory-profile 自动决定
+
 # dns 出站会将请求劫持到内部 dns 模块，所有请求均在内部处理
   - name: "dns-out"
     type: dns
@@ -2585,6 +2605,28 @@ listeners:
     ### 注意，anytls listener, 如果 "allow-insecure" 不为 true, 至少需要填写 “certificate和private-key” 或 “shadow-tls” 或 “res-tls” 或 “jls-config” 的其中一项 ###
     # allow-insecure: false # 是否允许不开启tls加密（注意：仅用于有 nginx, caddy 前置的情况）
     # padding-scheme: "" # https://github.com/anytls/anytls-go/blob/main/docs/protocol.md#cmdupdatepaddingscheme
+
+  - name: ember-in-1
+    type: ember
+    port: 10819 # 支持使用ports格式，例如200,302 or 200,204,401-429,501-503
+    listen: 0.0.0.0
+    # routing-mark: 0 # 为监听socket设置routing-mark（仅支持linux）
+    jls-config: # Ember L1 外层认证传输（未认证连接回落到 dest）
+      enable: true
+      users:
+        - username: jls-user
+          password: jls-password
+      dest: www.example.com:443
+      # sni: www.example.com # 留空时从 dest 推导
+      # alpn: [h2, http/1.1]
+      # proxy: ""
+      # rate-limit: 0 # fallback 转发限速，单位 bit/s；0 表示不限速
+    # padding-scheme: "" # 可选自定义填充规则，留空使用协议默认规则
+    # max-tunnels: 16 # 单会话允许的最大并发隧道数，默认 16
+    # memory-profile: auto # 内存档位：auto（默认）、server（256 MiB 会话预算）
+    # min-detect-ms: 4000 # 黑洞探测触发阈值（毫秒），默认 4000
+    # max-window-kib: 0 # 单流接收窗口上限（KiB），0 表示按 memory-profile 自动决定
+    # detached-grace-ms: 30000 # 隧道全断后的会话宽限期（毫秒），默认 30000
 
   - name: mieru-in-1
     type: mieru

@@ -154,6 +154,13 @@ func ParseListener(mapping map[string]any) (C.InboundListener, error) {
 			return nil, err
 		}
 		listener, err = IN.NewAnyTLS(anytlsOption)
+	case "ember":
+		emberOption := &IN.EmberOption{}
+		err = decoder.Decode(mapping, emberOption)
+		if err != nil {
+			return nil, err
+		}
+		listener, err = IN.NewEmber(emberOption)
 	case "mieru":
 		mieruOption := &IN.MieruOption{}
 		err = decoder.Decode(mapping, mieruOption)

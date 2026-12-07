@@ -43,6 +43,7 @@ const (
 	SUDOKU
 	TRUSTTUNNEL
 	SHADOWQUIC
+	EMBER
 	INNER
 )
 
@@ -124,6 +125,8 @@ func (t Type) String() string {
 		return "TrustTunnel"
 	case SHADOWQUIC:
 		return "ShadowQuic"
+	case EMBER:
+		return "Ember"
 	case INNER:
 		return "Inner"
 	default:
@@ -174,6 +177,8 @@ func ParseType(t string) (*Type, error) {
 		res = TRUSTTUNNEL
 	case "SHADOWQUIC":
 		res = SHADOWQUIC
+	case "EMBER":
+		res = EMBER
 	case "INNER":
 		res = INNER
 	default:
